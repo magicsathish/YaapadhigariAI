@@ -1,0 +1,96 @@
+# Workflow Version: v3.0.1 (Smart Zero-Touch Auto-Detect)
+name: universal-unzip-and-deploy-pages
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths-ignore:
+      - 'README.md'
+      - '*.extracted'
+      - '*.rejected_*'
+      - '_extracted_zips/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: universal-unzip-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unpack-and-build:
+    name: Unzip & Deploy GitHub Pages (Zero-Cancel)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+
+    steps:
+      - name: 1. Checkout Repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: 2. Unpack Root ZIP (Safe Merge & Flatten)
+        id: unpack
+        shell: bash
+        run: |
+          set -e
+          ZIP_NAME=$(ls -1t *.zip *.ZIP 2>/dev/null | head -n 1 || true)
+          if [ -z "$ZIP_NAME" ]; then
+            echo "No new root ZIP found; proceeding with existing repository files."
+            exit 0
+          fi
+
+          echo "Found ZIP: $ZIP_NAME"
+          if unzip -Z -1 "$ZIP_NAME" | grep -qE '(^|/)\.\.(/|$)|^/'; then
+            echo "Unsafe path (Zip Slip) detected! Rejecting."
+            mv "$ZIP_NAME" "${ZIP_NAME}.rejected_unsafe_path"
+            exit 1
+          fi
+
+          TEMP_DIR=".temp_extract_stage"
+          rm -rf "$TEMP_DIR"
+          mkdir -p "$TEMP_DIR"
+          unzip -q -o "$ZIP_NAME" -d "$TEMP_DIR"
+          find "$TEMP_DIR" -type l -delete
+          rm -rf "$TEMP_DIR/__MACOSX"
+
+          ITEMS_COUNT=$(find "$TEMP_DIR" -mindepth 1 -maxdepth 1 | wc -l | tr -d '[:space:]')
+          FIRST_ITEM=$(find "$TEMP_DIR" -mindepth 1 -maxdepth 1 | head -n 1 || true)
+          SOURCE_DIR="$TEMP_DIR"
+          if [ "$ITEMS_COUNT" -eq 1 ] && [ -n "$FIRST_ITEM" ] && [ -d "$FIRST_ITEM" ]; then
+            echo "Flattening single parent folder: $(basename "$FIRST_ITEM")"
+            SOURCE_DIR="$FIRST_ITEM"
+          fi
+
+          # Preserve existing workflows to avoid GITHUB_TOKEN 403 push error
+          rm -rf "$SOURCE_DIR/.github/workflows"
+
+          shopt -s dotglob nullglob
+          for item in "$SOURCE_DIR"/*; do
+            item_name=$(basename "$item")
+            if [ "$item_name" = ".github" ] && [ -d "$item" ]; then
+              mkdir -p .github
+              cp -rf "$item"/* .github/ 2>/dev/null || true
+            else
+              rm -rf "./$item_name"
+              cp -rf "$item" ./
+            fi
+          done
+          shopt -u dotglob nullglob
+          rm -rf "$TEMP_DIR"
+          mkdir -p _extracted_zips && mv "$ZIP_NAME" "_extracted_zips/$(date +%Y%m%d-%H%M%S)_${ZIP_NAME}"
+
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Auto-unpacked $ZIP_NAME [skip ci]"
+            git pull --rebase origin "${{ github.ref_name }}" || true
+            git push origin "HEAD:${{ github.ref_name }}"
+          fi
+
