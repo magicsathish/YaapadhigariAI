@@ -1,0 +1,33 @@
+name: 02-deploy-pages
+on:
+  workflow_run:
+    workflows: ["universal-unzip-and-deploy-pages"]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+jobs:
+  deploy-pages:
+    if: ${{ github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: 3. Prepare Static Site for GitHub Pages
+        shell: bash
+        run: |
+          mkdir -p _site_stage
+          rsync -a --exclude='.git' --exclude='.github' --exclude='_extracted_zips' --exclude='_site_stage' --exclude='*.zip' --exclude='*.extracted' ./ _site_stage/ 2>/dev/null || cp -rf ./* _site_stage/ 2>/dev/null || true
+
+      - name: 4. Configure & Upload Pages Artifact
+        uses: actions/configure-pages@v5
+
+      - name: 5. Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site_stage
+
+      - name: 6. Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
