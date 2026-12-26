@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>யாப்பதிகாரம் v1.1.0 — தமிழ் யாப்பு &amp; ஏழிசைக் கணித AI ஸ்டுடியோ</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --bg-card: #111827;
+    --bg-sub: #0c1322;
+    --border: #1e293b;
+    --gold: #f59e0b;
+    --gold-soft: rgba(245, 158, 11, 0.15);
+    --cyan: #06b6d4;
+    --cyan-soft: rgba(6, 182, 212, 0.14);
+    --emerald: #10b981;
+    --emerald-soft: rgba(16, 185, 129, 0.14);
+    --rose: #f43f5e;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.45;
+    overflow-x: hidden;
+    width: 100%;
+    min-height: 100vh;
+  }
+  .app-shell {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 10px 10px 36px;
+    width: 100%;
+    min-width: 0;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    min-width: 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, var(--gold), #d97706);
+    color: #070b14;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .brand-text { min-width: 0; overflow: hidden; }
+  .brand-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--gold);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-sub);
+    color: var(--gold);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .icon-btn:active { transform: scale(0.95); }
+  .app-shell.chrome-collapsed .brand-sub,
+  .app-shell.chrome-collapsed .mode-switcher {
+    display: none;
+  }
+  .app-shell.chrome-collapsed .topbar {
+    padding: 5px 8px;
+    margin-bottom: 6px;
+  }
+  body.app-fullscreen {
+    padding: 0;
+    background: var(--bg);
+  }
+  body.app-fullscreen .app-shell {
+    max-width: 100%;
+    min-height: 100vh;
+    padding: 6px;
+  }
+  @media (max-width: 440px) {
+    .topbar { flex-wrap: wrap; gap: 6px; padding: 7px 9px; }
+    .brand { flex: 1 1 100%; }
+    .top-actions { width: 100%; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+    .pill-btn { padding: 6px 9px; font-size: 11.5px; min-height: 36px; }
+    .icon-btn { width: 36px; height: 36px; min-width: 36px; font-size: 15px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  .pill-btn {
+    background: var(--bg-sub);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pill-btn.active { border-color: var(--cyan); background: var(--cyan-soft); color: #e0f2fe; }
+  .pill-btn.gold.active { border-color: var(--gold); background: var(--gold-soft); color: #fef3c7; }
+
+  /* Primary / Secondary Engine Switcher */
+  .mode-switcher {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .mode-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 8px;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mode-btn.active {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(6, 182, 212, 0.12));
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .engine-view { display: none; }
+  .engine-view.active { display: block; }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    margin-bottom: 10px;
+    min-width: 0;
+  }
+  .card-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  textarea, select, input[type="text"], input[type="number"] {
+    width: 100%;
+    background: var(--bg-sub);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 13.5px;
+    outline: none;
+    font-family: inherit;
+  }
+  textarea:focus, select:focus, input:focus { border-color: var(--cyan); }
+  label.lbl {
+    display: block;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .action-btn {
+    flex: 1;
+    min-width: 110px;
+    background: linear-gradient(135deg, var(--cyan), #0284c7);
+    color: #070b14;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .action-btn.gold { background: linear-gradient(135deg, var(--gold), #d97706); }
+  .action-btn.emerald { background: linear-gradient(135deg, var(--emerald), #059669); }
+  .action-btn.danger {
+    background: rgba(244, 63, 94, 0.16);
+    color: #fda4af;
+    border: 1px solid rgba(244, 63, 94, 0.4);
+  }
+  .action-btn.ghost {
+    background: var(--bg-sub);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  /* Yappu Analysis Cards */
+  .seer-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .seer-card {
+    background: var(--bg-sub);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+    min-width: 120px;
+    flex: 1 1 140px;
+  }
+  .seer-word { font-size: 15px; font-weight: 800; color: var(--text); }
+  .seer-asai { font-size: 12px; color: var(--cyan); margin-top: 2px; font-weight: 600; }
+  .seer-vaip {
+    display: inline-block;
+    margin-top: 4px;
+    background: var(--gold-soft);
+    color: var(--gold);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .seer-maatrai { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  .thalai-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .thalai-pill {
+    border-radius: 7px;
+    padding: 5px 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: var(--bg-sub);
+  }
+  .thalai-pill.ok { border-color: rgba(16, 185, 129, 0.5); background: var(--emerald-soft); color: #a7f3d0; }
+  .thalai-pill.warn { border-color: rgba(245, 158, 11, 0.5); background: var(--gold-soft); color: #fde68a; }
+
+  .ai-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .ai-chip {
+    background: var(--bg-sub);
+    border: 1px solid rgba(6, 182, 212, 0.45);
+    border-radius: 8px;
+    padding: 7px 10px;
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+  }
+  .ai-chip small { display: block; font-size: 10.5px; color: var(--cyan); font-weight: 500; }
+  .ai-chip:hover { background: var(--cyan-soft); }
+
+  /* Secondary Mode (Carnatic Math & Audio) */
+  .raga-banner {
+    background: linear-gradient(135deg, #111827, #0f172a);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: var(--radius);
+    padding: 12px;
+    margin-bottom: 10px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .raga-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+  .raga-num-badge {
+    background: var(--gold-soft);
+    color: var(--gold);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-block;
+    margin-bottom: 4px;
+  }
+  .raga-name-main { font-size: 17px; font-weight: 800; color: var(--text); word-break: break-word; }
+  .raga-chakra { font-size: 12px; color: var(--cyan); margin-top: 2px; }
+  .formula-chip {
+    background: var(--bg-sub);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    color: #fde68a;
+  }
+  .swara-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+  .sw-badge {
+    background: var(--bg-sub);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 7px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .sw-badge.fixed { border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+  .sw-badge.var { border-color: rgba(6, 182, 212, 0.45); color: #67e8f9; }
+
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .nav-tab {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-tab.active { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .grid-6 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  @media (min-width: 600px) {
+    .grid-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .desktop-split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 10px; align-items: start; }
+  }
+  .sel-btn {
+    background: var(--bg-sub);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 8px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    min-width: 0;
+  }
+  .sel-btn small { display: block; font-size: 10px; color: var(--muted); }
+  .sel-btn.active { background: var(--cyan-soft); border-color: var(--cyan); color: #e0f2fe; }
+  .sel-btn.gold.active { background: var(--gold-soft); border-color: var(--gold); color: #fef3c7; }
+
+  .swara-keyboard { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+  @media (min-width: 560px) { .swara-keyboard { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+  .key-btn {
+    background: linear-gradient(180deg, #1e293b, #0f172a);
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 11px 4px;
+    color: var(--text);
+    cursor: pointer;
+    text-align: center;
+    user-select: none;
+  }
+  .key-btn:active, .key-btn.playing {
+    transform: scale(0.96);
+    border-color: var(--gold);
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
+  }
+  .key-sw { font-size: 15px; font-weight: 800; color: var(--gold); }
+  .key-ta { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+  .key-hz { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  .trail-box {
+    background: var(--bg-sub);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    min-height: 38px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+  .trail-note { background: var(--emerald-soft); border: 1px solid rgba(16, 185, 129, 0.35); padding: 2px 6px; border-radius: 5px; color: #a7f3d0; }
+  .trail-note.ai { background: var(--cyan-soft); border-color: rgba(6, 182, 212, 0.5); color: #67e8f9; }
+
+  .step-box { background: var(--bg-sub); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 12.5px; margin-top: 8px; }
+  .gb-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--bg-sub); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; font-size: 12px;
+  }
+  .gb-row.valid { border-color: rgba(16, 185, 129, 0.4); }
+  .gb-row.nonmela { border-color: rgba(245, 158, 11, 0.3); }
+  .gb-meta { min-width: 0; flex: 1; }
+  .gb-title { font-weight: 700; }
+  .gb-sub { font-size: 11px; color: var(--muted); }
+
+  details.collapsible > summary {
+    list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+    font-size: 13.5px; font-weight: 700; color: var(--gold);
+  }
+  details.collapsible > summary::-webkit-details-marker { display: none; }
+  details.collapsible[open] > summary { margin-bottom: 10px; }
+  input[type="range"] { width: 100%; accent-color: var(--gold); }
+
+  .footer {
+    text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">யா</div>
+      <div class="brand-text">
+        <div class="brand-title" data-i18n="appTitle">யாப்பதிகாரம் v1.1.0</div>
+        <div class="brand-sub" data-i18n="appSub">தமிழ் யாப்பு &amp; ஏழிசைக் கணித AI ஸ்டுடியோ</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btnLang" class="pill-btn gold" onclick="toggleLang()">EN / தமிழ்</button>
+      <button id="btnDroneTop" class="pill-btn" onclick="toggleTambura()">🪕 சுருதி: OFF</button>
+      <button id="btnCollapseChrome" class="icon-btn" onclick="toggleChromeCollapse()" title="Minimize / Maximize Header" aria-label="Minimize or maximize controls" aria-expanded="true">▴</button>
+      <button id="btnFullscreen" class="icon-btn" onclick="toggleFullscreen()" title="Fullscreen" aria-label="Toggle fullscreen">⛶</button>
+    </div>
+  </header>
+
+  <!-- Dual-Mode Switcher -->
+  <div class="mode-switcher">
+    <button id="modeBtnYappu" class="mode-btn active" onclick="switchEngine('yappu')" data-i18n="modeYappu">📜 தமிழ் யாப்பு AI (முதன்மை)</button>
+    <button id="modeBtnIsai" class="mode-btn" onclick="switchEngine('isai')" data-i18n="modeIsai">🎶 ஏழிசை &amp; மேளக் கணிதம்</button>
+  </div>
+
+  <!-- ================= PRIMARY MODE: TAMIL YAPPU AI ================= -->
+  <main id="view-yappu" class="engine-view active">
+    <div class="desktop-split">
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span data-i18n="yappuInputTitle">📜 தமிழ் யாப்புப் பகுப்பாய்வி &amp; AI பாட்டுருவாக்கி</span>
+            <span id="yappuStatsBadge" style="font-size:11px; color:var(--cyan);">0 சீர் • 0 மாத்திரை</span>
+          </div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div>
+              <label class="lbl" data-i18n="meterLbl">பாவகை (AI இலக்கண விதி)</label>
+              <select id="meterSelect" onchange="analyzeYappu()">
+                <option value="venba">வெண்பா (வெண்டளை விதி)</option>
+                <option value="asiriyam">ஆசிரியப்பா (ஆசிரியத்தளை)</option>
+                <option value="kalippa">கலிப்பா (கலித்தளை)</option>
+              </select>
+            </div>
+            <div>
+              <label class="lbl" data-i18n="presetLbl">மாதிரி வரிகள்</label>
+              <select id="yappuPreset" onchange="if(this.value){document.getElementById('yappuInput').value=this.value;analyzeYappu();}">
+                <option value="">-- தேர்வு செய்க --</option>
+                <option value="அகர முதல எழுத்தெல்லாம் ஆதி">திருக்குறள்: அகர முதல...</option>
+                <option value="கற்க கசடறக் கற்பவை கற்றபின்">திருக்குறள்: கற்க கசடற...</option>
+                <option value="யாதும் ஊரே யாவரும் கேளிர்">சங்கப் பா: யாதும் ஊரே...</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="lbl" data-i18n="lineLbl">தமிழ் அடி / சீர்கள் உள்ளீடு</label>
+          <textarea id="yappuInput" rows="2" oninput="analyzeYappu()">அகர முதல எழுத்தெல்லாம் ஆதி</textarea>
+
+          <div class="btn-row">
+            <button class="action-btn gold" onclick="generateYappuLine()" data-i18n="btnAiLine">✨ AI தொடர் அடி</button>
+            <button class="action-btn emerald" onclick="playYappuChanda()" data-i18n="btnPlayChanda">🥁 சந்தம் இசை</button>
+            <button class="action-btn danger" onclick="stopAllAudio(true)" data-i18n="btnStopY">⏹ நிறுத்து</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span data-i18n="aiNextTitle">🤖 தளை தட்டாத அடுத்த சீர் பரிந்துரை (AI Next Seer)</span></div>
+          <div id="aiNextExplain" style="font-size:11.5px; color:var(--muted); margin-bottom:6px;"></div>
+          <div id="aiSeerChips" class="ai-chips"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-title"><span data-i18n="asaiTitle">🔍 அசை, வாய்பாடு &amp; மாத்திரை பகுப்பாய்வு</span></div>
+          <div id="seerCards" class="seer-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span data-i18n="thalaiTitle">🔗 தளைத் தொடர்பு (Thalai Transition Matrix)</span></div>
+          <div id="thalaiStrip" class="thalai-strip"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= SECONDARY MODE: CARNATIC / EZHISAI MATH ================= -->
+  <section id="view-isai" class="engine-view">
+    <section class="raga-banner">
+      <div class="raga-head">
+        <div style="min-width:0; flex:1;">
+          <span id="banBadge" class="raga-num-badge">Melakarta #29 • M1</span>
+          <div id="banName" class="raga-name-main">தீரசங்கராபரணம் (Dheerasankarabharanam)</div>
+          <div id="banChakra" class="raga-chakra">சக்கரம் 5: பாண (Bana) • நிலை 5</div>
+        </div>
+        <div id="banFormula" class="formula-chip">(0×36) + (4×6) + 4 + 1 = 29</div>
+      </div>
+      <div id="banSwaras" class="swara-badges"></div>
+    </section>
+
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" onclick="switchTab('studio', this)" data-i18n="tabStudio">🎹 இசை AI</button>
+      <button class="nav-tab" onclick="switchTab('math', this)" data-i18n="tabMath">🔢 72 கணிதம்</button>
+      <button class="nav-tab" onclick="switchTab('kata', this)" data-i18n="tabKata">🔤 கடபயாதி</button>
+      <button class="nav-tab" onclick="switchTab('graha', this)" data-i18n="tabGraha">🔄 கிரக பேதம்</button>
+    </nav>
+
+    <section id="panel-studio" class="panel active">
+      <div class="desktop-split">
+        <div class="card">
+          <div class="card-title">
+            <span data-i18n="kbdTitle">🎹 சுரப் பலகை &amp; AI தொடர் இசை</span>
+            <span id="tuningLabel" style="font-size:11px; color:var(--cyan);">Just Intonation</span>
+          </div>
+          <label class="lbl" data-i18n="quickRagaLbl">விரைவு ராகத் தேர்வு (1–72)</label>
+          <select id="ragaSelect" onchange="selectRagaById(parseInt(this.value,10))"></select>
+          <div id="swaraKeyboard" class="swara-keyboard"></div>
+          <div style="margin-top:10px;">
+            <label class="lbl" data-i18n="trailLbl">வாசித்த சுரங்கள் &amp; AI மெட்டுத் தொடர்ச்சி</label>
+            <div id="swaraTrail" class="trail-box"></div>
+          </div>
+          <div class="btn-row">
+            <button class="action-btn gold" onclick="runGenerativeAI()" data-i18n="btnAI">✨ AI தொடர் இசை</button>
+            <button class="action-btn ghost" onclick="playArohanaAvarohana()" data-i18n="btnScale">🎵 ஆரோ/அவரோ</button>
+            <button class="action-btn danger" onclick="stopAllAudio(true)" data-i18n="btnStop">⏹ நிறுத்து</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <details class="collapsible" open>
+            <summary><span data-i18n="audioSettingsTitle">🎛️ Web Audio &amp; தம்புரா அமைப்புகள்</span><span>▾</span></summary>
+            <div class="grid-2" style="margin-bottom:8px;">
+              <div>
+                <label class="lbl" data-i18n="instLbl">இசைக்கருவி</label>
+                <select id="instSelect" onchange="state.instrument=this.value">
+                  <option value="veena">யாழ் / வீணை (Karplus-Strong)</option>
+                  <option value="harmonium">ஆர்மோனியம் (Reed)</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl" data-i18n="tuningLbl">சுருதி முறை</label>
+                <select id="tuningSelect" onchange="setTuning(this.value)">
+                  <option value="ji">சுத்த சுருதி (Just Intonation)</option>
+                  <option value="et">சம இடைவெளி (Equal Temp)</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:8px;">
+              <div>
+                <label class="lbl" data-i18n="shrutiLbl">ஆதார சுருதி (கட்டை)</label>
+                <select id="shrutiSelect" onchange="setShruti(parseFloat(this.value))">
+                  <option value="130.81">C (1 Kattai) - 130.8 Hz</option>
+                  <option value="138.59" selected>C# (1.5 Kattai) - 138.6 Hz</option>
+                  <option value="146.83">D (2 Kattai) - 146.8 Hz</option>
+                  <option value="164.81">E (3 Kattai) - 164.8 Hz</option>
+                  <option value="174.61">F (4 Kattai) - 174.6 Hz</option>
+                  <option value="196.00">G (5 Kattai) - 196.0 Hz</option>
+                  <option value="220.00">A (6 Kattai) - 220.0 Hz</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl"><span data-i18n="bpmLbl">AI வேகம் (BPM):</span> <span id="bpmVal">108</span></label>
+                <input id="bpmRange" type="range" min="60" max="160" value="108" oninput="state.bpm=parseInt(this.value,10);document.getElementById('bpmVal').textContent=this.value">
+              </div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label class="lbl"><span data-i18n="droneVolLbl">தம்புரா ஒலி (ச-ப-ச):</span> <span id="droneVolVal">35%</span></label>
+                <input id="droneVol" type="range" min="0" max="100" value="35" oninput="setDroneVolume(this.value)">
+              </div>
+              <div style="display:flex;align-items:flex-end;">
+                <button class="pill-btn" style="width:100%;" onclick="clearTrail()" data-i18n="btnClear">🧹 சுரங்களை அழி</button>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-math" class="panel">
+      <div class="card">
+        <div class="card-title"><span data-i18n="mathTitle">🔢 72 மேளகர்த்தா சேர்மானக் கணிதம் (2 × 6 × 6 = 72)</span></div>
+        <div style="margin-bottom:10px;">
+          <label class="lbl" data-i18n="mLbl">1. மத்யமம் தேர்வு (M1 / M2)</label>
+          <div class="grid-2">
+            <button id="mBtn0" class="sel-btn gold active" onclick="setMathCoord(0, state.rgIdx, state.dnIdx)">M₁ சுத்த மத்யமம்<small>1–36 (சக்கரம் 1–6)</small></button>
+            <button id="mBtn1" class="sel-btn gold" onclick="setMathCoord(1, state.rgIdx, state.dnIdx)">M₂ பிரதி மத்யமம்<small>37–72 (சக்கரம் 7–12)</small></button>
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label class="lbl" data-i18n="rgLbl">2. ரிஷப-காந்தார இணை (6 சக்கர வரிசைகள்)</label>
+          <div id="rgGrid" class="grid-6"></div>
+        </div>
+        <div>
+          <label class="lbl" data-i18n="dnLbl">3. தைவத-நிஷாத இணை (6 நிலைகள்)</label>
+          <div id="dnGrid" class="grid-6"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-kata" class="panel">
+      <div class="card">
+        <div class="card-title"><span data-i18n="kataTitle">🔤 கடபயாதி சங்க்யா நேரடி டீகோடர் (Ankanam Vamato Gatih)</span></div>
+        <div class="grid-2">
+          <div>
+            <label class="lbl" data-i18n="kataNameLbl">ராகப் பெயர் உள்ளீடு</label>
+            <input id="kataNameInput" type="text" value="Dheerasankarabharanam" oninput="decodeKatapayadiFromName(this.value)">
+          </div>
+          <div>
+            <label class="lbl" data-i18n="kataNumLbl">அல்லது மேள எண் (1–72)</label>
+            <input id="kataNumInput" type="number" min="1" max="72" value="29" oninput="decodeKatapayadiFromNumber(this.value)">
+          </div>
+        </div>
+        <div id="kataOutput" class="step-box"></div>
+      </div>
+    </section>
+
+    <section id="panel-graha" class="panel">
+      <div class="card">
+        <div class="card-title"><span data-i18n="grahaTitle">🔄 கிரக பேதம் (Graha Bhedam) கணித மாற்றி</span></div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:8px;" data-i18n="grahaDesc">ஆதார சுருதியை (Sa) நகர்த்திப் பிறக்கும் புதிய ராகங்களைக் காண்க:</p>
+        <div id="grahaList"></div>
+      </div>
+    </section>
+  </section>
+
+  <footer class="footer">
+    Created by Sathish Kumar Palanisamy (Magic Sathish) • யாப்பதிகாரம் (Yaappadhigaram) v1.1.0 • 100% Offline AI Studio
+  </footer>
+</div>
+
+<script>
+/* Advanced-BLA v1.2.6 Web Shield */
+function __abla_p_HjHGFX(x,y){x&=8191;y&=8191;return ((7*x*x+6)%7)!==((y*y)%7);}
+function __abla_HTxiuHu(c,a,b){var u=new Uint8Array(c.length);for(var i=0;i<c.length;i++){var m=__abla_p_HjHGFX(i,i+3)?((i*31+17)&255):(i^90);u[i]=c[i]^a[i]^b[i]^m;}if(typeof TextDecoder!=='undefined')return new TextDecoder('utf-8').decode(u);var s='';for(var j=0;j<u.length;j++)s+=String.fromCharCode(u[j]);return decodeURIComponent(escape(s));}
+
+const MELAKARTAS = [{"id": 1, "en": "Kanakangi", "ta": "கனகாங்கி", "syl": "Ka-na", "d1": 1, "d2": 0}, {"id": 2, "en": "Ratnangi", "ta": "ரத்னாங்கி", "syl": "Ra-tna", "d1": 2, "d2": 0}, {"id": 3, "en": "Ganamurti", "ta": "கானமூர்த்தி", "syl": "Ga-na", "d1": 3, "d2": 0}, {"id": 4, "en": "Vanaspati", "ta": "வனஸ்பதி", "syl": "Va-na", "d1": 4, "d2": 0}, {"id": 5, "en": "Manavati", "ta": "மானவதி", "syl": "Ma-na", "d1": 5, "d2": 0}, {"id": 6, "en": "Tanarupi", "ta": "தானரூபி", "syl": "Ta-na", "d1": 6, "d2": 0}, {"id": 7, "en": "Senavati", "ta": "சேனாவதி", "syl": "Se-na", "d1": 7, "d2": 0}, {"id": 8, "en": "Hanumatodi", "ta": "ஹனுமத்தோடி", "syl": "Ha-nu", "d1": 8, "d2": 0}, {"id": 9, "en": "Dhenuka", "ta": "தேனுகா", "syl": "Dhe-nu", "d1": 9, "d2": 0}, {"id": 10, "en": "Natakapriya", "ta": "நாடகப்பிரியா", "syl": "Na-ta", "d1": 0, "d2": 1}, {"id": 11, "en": "Kokilapriya", "ta": "கோகிலப்பிரியா", "syl": "Ko-ki", "d1": 1, "d2": 1}, {"id": 12, "en": "Rupavati", "ta": "ரூபவதி", "syl": "Ru-pa", "d1": 2, "d2": 1}, {"id": 13, "en": "Gayakapriya", "ta": "காயகப்பிரியா", "syl": "Ga-ya", "d1": 3, "d2": 1}, {"id": 14, "en": "Vakulabharanam", "ta": "வகுளாபரணம்", "syl": "Va-ku", "d1": 4, "d2": 1}, {"id": 15, "en": "Mayamalavagowla", "ta": "மாயாமாளவ கௌளை", "syl": "Ma-ya", "d1": 5, "d2": 1}, {"id": 16, "en": "Chakravakam", "ta": "சக்ரவாகம்", "syl": "Cha-kra", "d1": 6, "d2": 1}, {"id": 17, "en": "Suryakantam", "ta": "சூர்யகாந்தம்", "syl": "Su-rya", "d1": 7, "d2": 1}, {"id": 18, "en": "Hatakambari", "ta": "ஹாடகாம்பரி", "syl": "Ha-ta", "d1": 8, "d2": 1}, {"id": 19, "en": "Jhankaradhwani", "ta": "ஜங்காரத்வனி", "syl": "Jha-nka", "d1": 9, "d2": 1}, {"id": 20, "en": "Natabhairavi", "ta": "நடபைரவி", "syl": "Na-ta", "d1": 0, "d2": 2}, {"id": 21, "en": "Kiravani", "ta": "கீரவாணி", "syl": "Ki-ra", "d1": 1, "d2": 2}, {"id": 22, "en": "Kharaharapriya", "ta": "கரஹரப்பிரியா", "syl": "Kha-ra", "d1": 2, "d2": 2}, {"id": 23, "en": "Gourimanohari", "ta": "கௌரிமனோஹரி", "syl": "Gou-ri", "d1": 3, "d2": 2}, {"id": 24, "en": "Varunapriya", "ta": "வருணப்பிரியா", "syl": "Va-ru", "d1": 4, "d2": 2}, {"id": 25, "en": "Mararanjani", "ta": "மாரரஞ்சனி", "syl": "Ma-ra", "d1": 5, "d2": 2}, {"id": 26, "en": "Charukesi", "ta": "சாருகேசி", "syl": "Cha-ru", "d1": 6, "d2": 2}, {"id": 27, "en": "Sarasangi", "ta": "சரசாங்கி", "syl": "Sa-ra", "d1": 7, "d2": 2}, {"id": 28, "en": "Harikambhoji", "ta": "ஹரிகாம்போஜி", "syl": "Ha-ri", "d1": 8, "d2": 2}, {"id": 29, "en": "Dheerasankarabharanam", "ta": "தீரசங்கராபரணம்", "syl": "Dhee-ra", "d1": 9, "d2": 2}, {"id": 30, "en": "Naganandini", "ta": "நாகானந்தினி", "syl": "Na-ga", "d1": 0, "d2": 3}, {"id": 31, "en": "Yagapriya", "ta": "யாகப்பிரியா", "syl": "Ya-ga", "d1": 1, "d2": 3}, {"id": 32, "en": "Ragavardhani", "ta": "ராகவர்த்தனி", "syl": "Ra-ga", "d1": 2, "d2": 3}, {"id": 33, "en": "Gangeyabhushani", "ta": "காங்கேயபூஷணி", "syl": "Ga-nge", "d1": 3, "d2": 3}, {"id": 34, "en": "Vagadheeswari", "ta": "வாகதீஸ்வரி", "syl": "Va-ga", "d1": 4, "d2": 3}, {"id": 35, "en": "Shulini", "ta": "சூலினி", "syl": "Shu-li", "d1": 5, "d2": 3}, {"id": 36, "en": "Chalanata", "ta": "சலநாட்டை", "syl": "Cha-la", "d1": 6, "d2": 3}, {"id": 37, "en": "Salagam", "ta": "சாலகம்", "syl": "Sa-la", "d1": 7, "d2": 3}, {"id": 38, "en": "Jalarnavam", "ta": "ஜலார்ணவம்", "syl": "Ja-la", "d1": 8, "d2": 3}, {"id": 39, "en": "Jhalavarali", "ta": "ஜாலவராளி", "syl": "Jha-la", "d1": 9, "d2": 3}, {"id": 40, "en": "Navaneetam", "ta": "நவநீதம்", "syl": "Na-va", "d1": 0, "d2": 4}, {"id": 41, "en": "Pavani", "ta": "பாவனி", "syl": "Pa-va", "d1": 1, "d2": 4}, {"id": 42, "en": "Raghupriya", "ta": "ரகுப்பிரியா", "syl": "Ra-ghu", "d1": 2, "d2": 4}, {"id": 43, "en": "Gavambodhi", "ta": "கவம்போதி", "syl": "Ga-va", "d1": 3, "d2": 4}, {"id": 44, "en": "Bhavapriya", "ta": "பவப்பிரியா", "syl": "Bha-va", "d1": 4, "d2": 4}, {"id": 45, "en": "Shubhapantuvarali", "ta": "சுபபந்துவராளி", "syl": "Shu-bha", "d1": 5, "d2": 4}, {"id": 46, "en": "Shadvidamargini", "ta": "ஷட்விதமார்க்கிணி", "syl": "Sha-dvi", "d1": 6, "d2": 4}, {"id": 47, "en": "Suvarnangi", "ta": "சுவர்ணாங்கி", "syl": "Su-va", "d1": 7, "d2": 4}, {"id": 48, "en": "Divyamani", "ta": "திவ்யமணி", "syl": "Di-vya", "d1": 8, "d2": 4}, {"id": 49, "en": "Dhavalambari", "ta": "தவளாம்பரி", "syl": "Dha-va", "d1": 9, "d2": 4}, {"id": 50, "en": "Namanarayani", "ta": "நாமநாராயணி", "syl": "Na-ma", "d1": 0, "d2": 5}, {"id": 51, "en": "Kamavardhani", "ta": "காமவர்த்தனி", "syl": "Ka-ma", "d1": 1, "d2": 5}, {"id": 52, "en": "Ramapriya", "ta": "ராமப்பிரியா", "syl": "Ra-ma", "d1": 2, "d2": 5}, {"id": 53, "en": "Gamanashrama", "ta": "கமனச்ரமா", "syl": "Ga-ma", "d1": 3, "d2": 5}, {"id": 54, "en": "Vishwambari", "ta": "விஸ்வாம்பரி", "syl": "Vi-shwa", "d1": 4, "d2": 5}, {"id": 55, "en": "Shamalangi", "ta": "சியாமளாங்கி", "syl": "Sha-ma", "d1": 5, "d2": 5}, {"id": 56, "en": "Shanmukhapriya", "ta": "ஷண்முகப்பிரியா", "syl": "Sha-nmu", "d1": 6, "d2": 5}, {"id": 57, "en": "Simhendramadhyamam", "ta": "சிம்ஹேந்திரமத்யமம்", "syl": "Si-mhe", "d1": 7, "d2": 5}, {"id": 58, "en": "Hemavati", "ta": "ஹேமவதி", "syl": "He-ma", "d1": 8, "d2": 5}, {"id": 59, "en": "Dharmavati", "ta": "தர்மவதி", "syl": "Dha-rma", "d1": 9, "d2": 5}, {"id": 60, "en": "Neetimati", "ta": "நீதிமதி", "syl": "Nee-ti", "d1": 0, "d2": 6}, {"id": 61, "en": "Kantamani", "ta": "காந்தாமணி", "syl": "Ka-nta", "d1": 1, "d2": 6}, {"id": 62, "en": "Rishabhapriya", "ta": "ரிஷபப்பிரியா", "syl": "Ri-sha", "d1": 2, "d2": 6}, {"id": 63, "en": "Latangi", "ta": "லதாங்கி", "syl": "La-ta", "d1": 3, "d2": 6}, {"id": 64, "en": "Vachaspati", "ta": "வாசஸ்பதி", "syl": "Va-cha", "d1": 4, "d2": 6}, {"id": 65, "en": "Mechakalyani", "ta": "மேசகல்யாணி", "syl": "Me-cha", "d1": 5, "d2": 6}, {"id": 66, "en": "Chitrambari", "ta": "சித்ராம்பரி", "syl": "Chi-tra", "d1": 6, "d2": 6}, {"id": 67, "en": "Sucharitra", "ta": "சுசரித்ரா", "syl": "Su-cha", "d1": 7, "d2": 6}, {"id": 68, "en": "Jyotiswarupini", "ta": "ஜ்யோதிஸ்வரூபிணி", "syl": "Jyo-ti", "d1": 8, "d2": 6}, {"id": 69, "en": "Dhatuvardani", "ta": "தாதுவர்தனி", "syl": "Dha-tu", "d1": 9, "d2": 6}, {"id": 70, "en": "Nasikabhushani", "ta": "நாசிகாபூஷணி", "syl": "Na-si", "d1": 0, "d2": 7}, {"id": 71, "en": "Kosalam", "ta": "கோசலம்", "syl": "Ko-sa", "d1": 1, "d2": 7}, {"id": 72, "en": "Rasikapriya", "ta": "ரசிகப்பிரியா", "syl": "Ra-si", "d1": 2, "d2": 7}];
+const CHAKRAS = [{"id": 1, "en": "Indu", "ta": "இந்து"}, {"id": 2, "en": "Netra", "ta": "நேத்ர"}, {"id": 3, "en": "Agni", "ta": "அக்னி"}, {"id": 4, "en": "Veda", "ta": "வேத"}, {"id": 5, "en": "Bana", "ta": "பாண"}, {"id": 6, "en": "Rutu", "ta": "ருது"}, {"id": 7, "en": "Rishi", "ta": "ரிஷி"}, {"id": 8, "en": "Vasu", "ta": "வசு"}, {"id": 9, "en": "Brahma", "ta": "பிரம்ம"}, {"id": 10, "en": "Disi", "ta": "திசி"}, {"id": 11, "en": "Rudra", "ta": "ருத்ர"}, {"id": 12, "en": "Aditya", "ta": "ஆதித்ய"}];
+const POETIC_WORDS = ["அகர", "முதல", "ஆதி", "பகவன்", "உலகு", "கற்க", "கசடற", "கற்றபின்", "நிற்க", "தக", "யாதும்", "ஊரே", "யாவரும்", "கேளிர்", "தீதும்", "நன்றும்", "பிறர்தர", "வாரா", "தென்றல்", "வானம்", "கவிதை", "தமிழ்", "செந்தமிழ்", "மலர்", "நாள்", "காசு", "பிறப்பு", "அறம்", "பொருள்", "இன்பம்", "வீடு", "மழை", "முகில்", "வான்", "நிலா", "கதிரவன்", "அன்பு", "அறிவு", "ஆற்றல்", "ஊக்கம்", "உயர்வு", "கல்வி", "கலை", "இசை", "குரல்", "துத்தம்", "கைக்கிளை", "உழை", "இளி", "விளரி", "தாரம்", "வெண்பா", "ஆசிரியம்", "கலிப்பா", "வஞ்சி", "சந்தம்", "தளை", "அசை", "சீர்", "வள்ளுவன்", "கம்பன்", "இளங்கோ", "பாரதி", "சங்கம்", "புலவன்", "பாடல்", "மணி", "பொன்னி", "காவிரி", "வைகை", "பொருநை", "குறிஞ்சி", "முல்லை", "மருதம்", "நெய்தல்", "பாலை", "தாயே", "மொழியே", "வாழ்க", "வெல்க", "வளர்க", "ஒளிர்க", "திகழ்க", "நிறைக", "நெஞ்சம்", "எண்ணம்", "வண்ணம்", "திண்ணம்", "கண்ணன்", "அமுதம்", "தேன்", "பால்", "சிந்தை", "மகிழ", "அருள்", "கருணை", "ஞானம்", "ஒளி", "சுடர்", "விளக்கு"];
+
+// ===== TAMIL YAPPU ENGINE (Unicode Grapheme, Asai, Seer, Thalai, Maatrai) =====
+const SHORT_VOWELS = new Set(["அ","இ","உ","எ","ஒ"]);
+const LONG_VOWELS = new Set(["ஆ","ஈ","ஊ","ஏ","ஐ","ஓ","ஔ"]);
+const LONG_SIGNS = new Set(["ா","ீ","ூ","ே","ை","ோ","ௌ"]);
+const SHORT_SIGNS = new Set(["ி","ு","ெ","ொ"]);
+const PULLI = "்";
+const AYTHAM = "ஃ";
+
+function clusterTamilSyllables(word) {
+  const normalized = String(word || "").normalize("NFC");
+  const clean = normalized.replace(/[^\u0B80-\u0BFF]/g, "");
+  const tokens = [];
+  let i = 0;
+  while (i < clean.length) {
+    const ch = clean[i];
+    const next = clean[i + 1] || "";
+    const next2 = clean[i + 2] || "";
+    if (ch === AYTHAM) {
+      tokens.push({ text: ch, type: "O", maatrai: 0.5 });
+      i++;
+    } else if (ch === "\u0B92" && next === "\u0BD7") {
+      tokens.push({ text: "\u0B94", type: "N", maatrai: 2 });
+      i += 2;
+    } else if (SHORT_VOWELS.has(ch)) {
+      tokens.push({ text: ch, type: "K", maatrai: 1 });
+      i++;
+    } else if (LONG_VOWELS.has(ch)) {
+      tokens.push({ text: ch, type: "N", maatrai: 2 });
+      i++;
+    } else if (ch >= "க" && ch <= "ஹ") {
+      if (next === "\u0BC6" && next2 === "\u0BD7") {
+        tokens.push({ text: ch + "\u0BCC", type: "N", maatrai: 2 });
+        i += 3;
+      } else if (next === "\u0BC6" && next2 === "\u0BBE") {
+        tokens.push({ text: ch + "\u0BCA", type: "K", maatrai: 1 });
+        i += 3;
+      } else if (next === "\u0BC7" && next2 === "\u0BBE") {
+        tokens.push({ text: ch + "\u0BCB", type: "N", maatrai: 2 });
+        i += 3;
+      } else if (next === "\u0BD7") {
+        tokens.push({ text: ch + next, type: "N", maatrai: 2 });
+        i += 2;
+      } else if (next === PULLI) {
+        tokens.push({ text: ch + next, type: "O", maatrai: 0.5 });
+        i += 2;
+      } else if (LONG_SIGNS.has(next)) {
+        tokens.push({ text: ch + next, type: "N", maatrai: 2 });
+        i += 2;
+      } else if (SHORT_SIGNS.has(next)) {
+        tokens.push({ text: ch + next, type: "K", maatrai: 1 });
+        i += 2;
+      } else if (next === "ெ" || next === "ே" || next === "ை") {
+        tokens.push({ text: ch + next, type: next === "ெ" ? "K" : "N", maatrai: next === "ெ" ? 1 : 2 });
+        i += 2;
+      } else {
+        tokens.push({ text: ch, type: "K", maatrai: 1 });
+        i++;
+      }
+    } else {
+      i++;
+    }
+  }
+  return tokens;
+}
+
+function splitAsai(tokens) {
+  const asais = [];
+  let i = 0;
+  while (i < tokens.length) {
+    if (tokens[i].type === "O") { i++; continue; }
+    let chunk = tokens[i].text;
+    let maatrai = tokens[i].maatrai;
+    let type = "நேர்";
+    if (tokens[i].type === "K") {
+      if (i + 1 < tokens.length && (tokens[i + 1].type === "K" || tokens[i + 1].type === "N")) {
+        type = "நிரை";
+        chunk += tokens[i + 1].text;
+        maatrai += tokens[i + 1].maatrai;
+        i += 2;
+      } else {
+        i += 1;
+      }
+    } else {
+      i += 1;
+    }
+    while (i < tokens.length && tokens[i].type === "O") {
+      chunk += tokens[i].text;
+      maatrai += tokens[i].maatrai;
+      i++;
+    }
+    asais.push({ text: chunk, type, maatrai });
+  }
+  return asais;
+}
+
+function getVaippadu(asais) {
+  const sig = asais.map(a => a.type === "நேர்" ? "N" : "I").join("");
+  const map = {
+    "N": "நாள்", "I": "மலர்",
+    "NN": "தேமா", "IN": "புளிமா", "II": "கருவிளம்", "NI": "கூவிளம்",
+    "NNN": "தேமாங்காய்", "INN": "புளிமாங்காய்", "IIN": "கருவிளங்காய்", "NIN": "கூவிளங்காய்",
+    "NNI": "தேமாங்கனி", "INI": "புளிமாங்கனி", "III": "கருவிளங்கனி", "NII": "கூவிளங்கனி"
+  };
+  return { sig, name: map[sig] || (asais.length + " அசைச்சீர்") };
+}
+
+function analyzeSeer(word) {
+  const tokens = clusterTamilSyllables(word);
+  const maatrai = tokens.reduce((s, t) => s + t.maatrai, 0);
+  const asais = splitAsai(tokens);
+  const vaip = getVaippadu(asais);
+  return { word, tokens, maatrai, asais, vaip };
+}
+
+function checkThalai(prevSeer, nextSeer) {
+  if (!prevSeer || !nextSeer || !prevSeer.asais.length || !nextSeer.asais.length) return null;
+  const lastType = prevSeer.asais[prevSeer.asais.length - 1].type;
+  const nextFirst = nextSeer.asais[0].type;
+  const count = prevSeer.asais.length;
+  const sig = prevSeer.vaip.sig;
+
+  if (count === 2) {
+    if (lastType === "நேர்") {
+      return nextFirst === "நிரை"
+        ? { name: "இயற்சீர் வெண்டளை", venbaOk: true, asiriyaOk: false, kaliOk: false }
+        : { name: "நேரொன்றாசிரியத்தளை", venbaOk: false, asiriyaOk: true, kaliOk: false };
+    } else {
+      return nextFirst === "நேர்"
+        ? { name: "இயற்சீர் வெண்டளை", venbaOk: true, asiriyaOk: false, kaliOk: false }
+        : { name: "நிரையொன்றாசிரியத்தளை", venbaOk: false, asiriyaOk: true, kaliOk: false };
+    }
+  } else if (count === 3) {
+    if (sig.endsWith("N")) {
+      return nextFirst === "நேர்"
+        ? { name: "வெண்சீர் வெண்டளை", venbaOk: true, asiriyaOk: false, kaliOk: false }
+        : { name: "கலித்தளை", venbaOk: false, asiriyaOk: false, kaliOk: true };
+    } else {
+      return nextFirst === "நிரை"
+        ? { name: "ஒன்றிய வஞ்சித்தளை", venbaOk: false, asiriyaOk: false, kaliOk: false }
+        : { name: "ஒன்றாத வஞ்சித்தளை", venbaOk: false, asiriyaOk: false, kaliOk: false };
+    }
+  }
+  return { name: "பொதுத் தளை", venbaOk: true, asiriyaOk: true, kaliOk: true };
+}
+
+const SEER_BANK = POETIC_WORDS.map(w => analyzeSeer(w)).filter(s => s.asais.length >= 1);
+
+function getValidNextSeers(lastSeer, meter) {
+  return SEER_BANK.filter(cand => {
+    if (cand.word === lastSeer.word || cand.asais.length < 2) return false;
+    const th = checkThalai(lastSeer, cand);
+    if (!th) return false;
+    if (meter === "venba") return th.venbaOk;
+    if (meter === "asiriyam") return th.asiriyaOk;
+    if (meter === "kalippa") return th.kaliOk;
+    return true;
+  });
+}
+
+function analyzeYappu() {
+  const raw = document.getElementById("yappuInput").value.trim();
+  const meter = document.getElementById("meterSelect").value;
+  const words = raw ? raw.split(/\s+/).filter(Boolean) : [];
+  const analyzed = words.map(w => analyzeSeer(w));
+  const totalMaatrai = analyzed.reduce((s, a) => s + a.maatrai, 0);
+
+  document.getElementById("yappuStatsBadge").textContent = `${analyzed.length} சீர் • ${totalMaatrai} மாத்திரை`;
+
+  const cards = document.getElementById("seerCards");
+  cards.innerHTML = analyzed.map(s => `
+    <div class="seer-card">
+      <div class="seer-word">${s.word}</div>
+      <div class="seer-asai">${s.asais.map(a => a.text + " (" + a.type + ")").join(" / ")}</div>
+      <span class="seer-vaip">${s.vaip.name}</span>
+      <div class="seer-maatrai">${s.maatrai} மாத்திரை</div>
+    </div>
+  `).join("");
+
+  const strip = document.getElementById("thalaiStrip");
+  if (analyzed.length < 2) {
+    strip.innerHTML = `<span class="thalai-pill">தளை காண குறைந்தது 2 சீர்கள் தேவை</span>`;
+  } else {
+    const pills = [];
+    for (let i = 0; i < analyzed.length - 1; i++) {
+      const th = checkThalai(analyzed[i], analyzed[i + 1]);
+      const ok = meter === "venba" ? th.venbaOk : (meter === "asiriyam" ? th.asiriyaOk : th.kaliOk);
+      pills.push(`<span class="thalai-pill ${ok ? 'ok' : 'warn'}">${analyzed[i].word} → ${analyzed[i+1].word}: <b>${th.name}</b> ${ok ? '✓' : '⚠'}</span>`);
+    }
+    strip.innerHTML = pills.join("");
+  }
+
+  // AI Next Seer Suggestions
+  const chipBox = document.getElementById("aiSeerChips");
+  const explain = document.getElementById("aiNextExplain");
+  if (!analyzed.length) {
+    explain.textContent = "சீர் உள்ளிட்டவுடன் தளை தட்டாத அடுத்த சீர்கள் இங்கே தோன்றும்.";
+    chipBox.innerHTML = "";
+    return;
+  }
+  const last = analyzed[analyzed.length - 1];
+  const valid = getValidNextSeers(last, meter);
+  const shuffled = valid.slice().sort(() => Math.random() - 0.5).slice(0, 6);
+  explain.textContent = `"${last.word}" (${last.vaip.name}) என்பதற்கு அடுத்து ${meter === 'venba' ? 'வெண்டளை' : meter === 'asiriyam' ? 'ஆசிரியத்தளை' : 'கலித்தளை'} பொருந்தும் சீர்கள்:`;
+  chipBox.innerHTML = shuffled.map(c =>
+    `<button class="ai-chip" onclick="appendSeer('${c.word}')">${c.word}<small>${c.vaip.name} • ${c.maatrai} மாத்திரை</small></button>`
+  ).join("");
+}
+
+function appendSeer(word) {
+  const el = document.getElementById("yappuInput");
+  el.value = (el.value.trim() + " " + word).trim();
+  analyzeYappu();
+}
+
+function generateYappuLine() {
+  const el = document.getElementById("yappuInput");
+  const meter = document.getElementById("meterSelect").value;
+  let words = el.value.trim().split(/\s+/).filter(Boolean);
+  if (!words.length) words = ["அகர"];
+  for (let k = 0; k < 3; k++) {
+    const last = analyzeSeer(words[words.length - 1]);
+    const valid = getValidNextSeers(last, meter);
+    if (!valid.length) break;
+    const pick = valid[Math.floor(Math.random() * valid.length)];
+    words.push(pick.word);
+  }
+  el.value = words.join(" ");
+  analyzeYappu();
+}
+
+async function playYappuChanda() {
+  stopAllAudio(false);
+  const mySeq = ++state.playSeqId;
+  const words = document.getElementById("yappuInput").value.trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return;
+  const analyzed = words.map(w => analyzeSeer(w));
+  const ezhisai = [0, 2, 4, 5, 7, 9, 11]; // குரல், துத்தம், கைக்கிளை, உழை, இளி, விளரி, தாரம்
+  const unitMs = Math.round((60 / state.bpm) * 240);
+  let noteStep = 0;
+  for (const seer of analyzed) {
+    for (const asai of seer.asais) {
+      if (state.playSeqId !== mySeq) return;
+      const durBeats = Math.max(0.5, asai.maatrai);
+      const semi = ezhisai[noteStep % ezhisai.length];
+      AudioEngine.playNote(semi, (unitMs * durBeats) / 1000, asai.type === "நிரை");
+      noteStep++;
+      await new Promise(r => setTimeout(r, unitMs * durBeats));
+      if (state.playSeqId !== mySeq) return;
+    }
+    await new Promise(r => setTimeout(r, unitMs * 0.35));
+    if (state.playSeqId !== mySeq) return;
+  }
+}
+
+// ===== SECONDARY MODE: CARNATIC / EZHISAI MATH & WEB AUDIO =====
+const RG_PAIRS = [
+  { idx: 0, label: "R1 • G1", semi: [1, 2], nameTa: "சுத்த ரி • சுத்த கா" },
+  { idx: 1, label: "R1 • G2", semi: [1, 3], nameTa: "சுத்த ரி • சாதாரண கா" },
+  { idx: 2, label: "R1 • G3", semi: [1, 4], nameTa: "சுத்த ரி • அந்தர கா" },
+  { idx: 3, label: "R2 • G2", semi: [2, 3], nameTa: "சதுஸ்ருதி ரி • சாதாரண கா" },
+  { idx: 4, label: "R2 • G3", semi: [2, 4], nameTa: "சதுஸ்ருதி ரி • அந்தர கா" },
+  { idx: 5, label: "R3 • G3", semi: [3, 4], nameTa: "ஷட்ஸ்ருதி ரி • அந்தர கா" }
+];
+const DN_PAIRS = [
+  { idx: 0, label: "D1 • N1", semi: [8, 9], nameTa: "சுத்த த • சுத்த நி" },
+  { idx: 1, label: "D1 • N2", semi: [8, 10], nameTa: "சுத்த த • கைசிகி நி" },
+  { idx: 2, label: "D1 • N3", semi: [8, 11], nameTa: "சுத்த த • காகலி நி" },
+  { idx: 3, label: "D2 • N2", semi: [9, 10], nameTa: "சதுஸ்ருதி த • கைசிகி நி" },
+  { idx: 4, label: "D2 • N3", semi: [9, 11], nameTa: "சதுஸ்ருதி த • காகலி நி" },
+  { idx: 5, label: "D3 • N3", semi: [10, 11], nameTa: "ஷட்ஸ்ருதி த • காகலி நி" }
+];
+const JI_RATIOS = [1, 16/15, 9/8, 6/5, 5/4, 4/3, 45/32, 3/2, 8/5, 5/3, 9/5, 15/8];
+const ET_RATIOS = Array.from({length: 12}, (_, i) => Math.pow(2, i/12));
+const SWARA_LABELS = [
+  { en: "S", ta: "ச" }, { en: "R1", ta: "ரி1" }, { en: "R2/G1", ta: "ரி2/க1" }, { en: "R3/G2", ta: "ரி3/க2" },
+  { en: "G3", ta: "க3" }, { en: "M1", ta: "ம1" }, { en: "M2", ta: "ம2" }, { en: "P", ta: "ப" },
+  { en: "D1", ta: "த1" }, { en: "D2/N1", ta: "த2/நி1" }, { en: "D3/N2", ta: "த3/நி2" }, { en: "N3", ta: "நி3" }
+];
+
+const state = {
+  lang: "ta", engine: "yappu", mIdx: 0, rgIdx: 4, dnIdx: 4,
+  tuning: "ji", instrument: "veena", shrutiHz: 138.59, bpm: 108,
+  droneOn: false, droneVol: 0.35, trail: [], aiTimer: null, playSeqId: 0
+};
+
+const AudioEngine = {
+  ctx: null, activeNodes: new Set(), droneNodes: null, droneGain: null,
+  async ensureCtx() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AC();
+    }
+    if (this.ctx.state === "suspended") { try { await this.ctx.resume(); } catch (e) {} }
+    return this.ctx;
+  },
+  getFreq(semiOffset) {
+    const oct = Math.floor(semiOffset / 12);
+    const idx = ((semiOffset % 12) + 12) % 12;
+    const ratios = state.tuning === "ji" ? JI_RATIOS : ET_RATIOS;
+    return state.shrutiHz * ratios[idx] * Math.pow(2, oct);
+  },
+  registerNode(node) {
+    this.activeNodes.add(node);
+    node.onended = () => { try { node.disconnect(); } catch (e) {} this.activeNodes.delete(node); };
+  },
+  stopAllNotes() {
+    this.activeNodes.forEach(n => { try { n.stop(); n.disconnect(); } catch (e) {} });
+    this.activeNodes.clear();
+  },
+  async playNote(semi, duration = 0.55, gamaka = false) {
+    const ctx = await this.ensureCtx();
+    const freq = this.getFreq(semi);
+    const now = ctx.currentTime;
+    if (state.instrument === "veena") {
+      const sr = ctx.sampleRate;
+      const period = Math.max(2, Math.round(sr / freq));
+      const totalSamples = Math.floor(sr * duration);
+      const buf = ctx.createBuffer(1, totalSamples, sr);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < period; i++) data[i] = (Math.random() * 2 - 1) * 0.85;
+      for (let i = period; i < totalSamples; i++) {
+        data[i] = 0.5 * (data[i - period] + data[i - period + 1 < totalSamples ? i - period + 1 : i - period]) * 0.996;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      if (gamaka) {
+        src.playbackRate.setValueAtTime(0.985, now);
+        src.playbackRate.exponentialRampToValueAtTime(1.01, now + 0.12);
+        src.playbackRate.exponentialRampToValueAtTime(1.0, now + 0.25);
+      }
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass"; filter.frequency.setValueAtTime(2800, now);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.7, now); gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
+      src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+      this.registerNode(src); src.start(now); src.stop(now + duration);
+    } else {
+      const osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator();
+      osc1.type = "sawtooth"; osc2.type = "triangle";
+      osc1.frequency.setValueAtTime(freq, now); osc2.frequency.setValueAtTime(freq * 1.003, now);
+      if (gamaka) {
+        osc1.frequency.exponentialRampToValueAtTime(freq * 1.015, now + 0.12);
+        osc1.frequency.exponentialRampToValueAtTime(freq, now + 0.26);
+      }
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass"; filter.frequency.setValueAtTime(1450, now);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.28, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc1.connect(filter); osc2.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+      this.registerNode(osc1); this.registerNode(osc2);
+      osc1.start(now); osc2.start(now); osc1.stop(now + duration); osc2.stop(now + duration);
+    }
+  },
+  async startDrone() {
+    const ctx = await this.ensureCtx();
+    this.stopDrone();
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(state.droneVol * 0.28, ctx.currentTime);
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass"; filter.frequency.setValueAtTime(900, ctx.currentTime);
+    filter.connect(gain); gain.connect(ctx.destination);
+    const freqs = [this.getFreq(7), this.getFreq(12), this.getFreq(12) * 1.002, this.getFreq(0)];
+    this.droneNodes = freqs.map((f, idx) => {
+      const o = ctx.createOscillator();
+      o.type = idx === 3 ? "triangle" : "sawtooth";
+      o.frequency.setValueAtTime(f, ctx.currentTime);
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.22, ctx.currentTime);
+      o.connect(g); g.connect(filter); o.start(); return o;
+    });
+    this.droneGain = gain;
+  },
+  stopDrone() {
+    if (this.droneNodes) { this.droneNodes.forEach(o => { try { o.stop(); o.disconnect(); } catch (e) {} }); this.droneNodes = null; }
+    if (this.droneGain) { try { this.droneGain.disconnect(); } catch (e) {} this.droneGain = null; }
+  }
+};
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && AudioEngine.ctx && AudioEngine.ctx.state === "suspended") AudioEngine.ctx.resume().catch(() => {});
+});
+
+function getMelakartaId(mIdx, rgIdx, dnIdx) { return mIdx * 36 + rgIdx * 6 + dnIdx + 1; }
+function getCoordsFromId(id) {
+  const zero = id - 1;
+  return { mIdx: Math.floor(zero / 36), rgIdx: Math.floor((zero % 36) / 6), dnIdx: zero % 6 };
+}
+function getSemitones(mIdx, rgIdx, dnIdx) {
+  const rg = RG_PAIRS[rgIdx].semi, dn = DN_PAIRS[dnIdx].semi;
+  return [0, rg[0], rg[1], mIdx === 0 ? 5 : 6, 7, dn[0], dn[1]];
+}
+function getSwaraNamesForScale() {
+  const rg = RG_PAIRS[state.rgIdx].label.split(" • ");
+  const dn = DN_PAIRS[state.dnIdx].label.split(" • ");
+  return ["S", rg[0], rg[1], state.mIdx === 0 ? "M1" : "M2", "P", dn[0], dn[1]];
+}
+
+function charToKatapayadi(syllable) {
+  const s = syllable.toLowerCase().trim();
+  const table = [
+    ["ksh", 0], ["jha", 9], ["jh", 9], ["dh", 4], ["th", 2], ["bh", 9], ["ph", 7],
+    ["ch", 6], ["sh", 5], ["kh", 2], ["gh", 4], ["ng", 5], ["ny", 0],
+    ["k", 1], ["g", 3], ["c", 6], ["j", 8], ["t", 1], ["d", 3], ["n", 5],
+    ["p", 1], ["b", 3], ["m", 5], ["y", 1], ["r", 2], ["l", 3], ["v", 4], ["w", 4],
+    ["s", 7], ["h", 8]
+  ];
+  if (s.startsWith("na") || s.startsWith("nee") || s.startsWith("ni")) return 0;
+  for (const [prefix, val] of table) if (s.startsWith(prefix)) return val;
+  return 0;
+}
+
+function decodeKatapayadiFromName(raw) {
+  const q = raw.trim().toLowerCase();
+  const box = document.getElementById("kataOutput");
+  if (!q) { box.innerHTML = "ராகப் பெயரை உள்ளிடவும்."; return; }
+  const match = MELAKARTAS.find(m => m.en.toLowerCase().includes(q) || m.ta.includes(raw.trim()));
+  if (match) { document.getElementById("kataNumInput").value = match.id; renderKatapayadiBox(match); }
+  else {
+    const cleaned = q.replace(/[^a-z]/g, "");
+    const parts = cleaned.match(/(kh|gh|ch|jh|th|dh|ph|bh|sh|[bcdfghjklmnpqrstvwxyz])[aeiou]*/g) || [];
+    const d1 = parts[0] ? charToKatapayadi(parts[0]) : 0, d2 = parts[1] ? charToKatapayadi(parts[1]) : 0;
+    box.innerHTML = `<div><b>Custom:</b> "${raw}" → (${d1}, ${d2}) → <b>10 × ${d2} + ${d1} = ${d2 * 10 + d1}</b></div>`;
+  }
+}
+
+function decodeKatapayadiFromNumber(val) {
+  const n = parseInt(val, 10);
+  const box = document.getElementById("kataOutput");
+  if (isNaN(n) || n < 1 || n > 72) { box.innerHTML = "1 முதல் 72 வரை உள்ள எண்ணை உள்ளிடவும்."; return; }
+  const m = MELAKARTAS[n - 1];
+  document.getElementById("kataNameInput").value = m.en;
+  renderKatapayadiBox(m);
+}
+
+function renderKatapayadiBox(m) {
+  const syls = m.syl.split("-");
+  document.getElementById("kataOutput").innerHTML = `
+    <div style="color:var(--gold); font-weight:700; margin-bottom:4px;">#${m.id} • ${m.ta} (${m.en})</div>
+    <div>1. முதல் 2 அசைகள்: <b>${syls[0]}</b> , <b>${syls[1]}</b></div>
+    <div>2. கடபயாதி எண்கள்: d₁ = <b>${m.d1}</b> , d₂ = <b>${m.d2}</b></div>
+    <div>3. அங்கானாம் வாமதோ கதி: <b>(10 × ${m.d2}) + ${m.d1} = ${m.id}</b></div>
+  `;
+}
+
+const MELAKARTA_SIGS = new Map();
+MELAKARTAS.forEach(m => {
+  const c = getCoordsFromId(m.id);
+  MELAKARTA_SIGS.set(getSemitones(c.mIdx, c.rgIdx, c.dnIdx).join(","), m);
+});
+
+function renderGrahaBhedam() {
+  const list = document.getElementById("grahaList");
+  const baseSemis = getSemitones(state.mIdx, state.rgIdx, state.dnIdx);
+  const swNames = getSwaraNamesForScale();
+  list.innerHTML = "";
+  baseSemis.forEach((shift, i) => {
+    const shifted = baseSemis.map(s => (s - shift + 12) % 12).sort((a, b) => a - b);
+    const found = MELAKARTA_SIGS.get(shifted.join(","));
+    const row = document.createElement("div");
+    row.className = "gb-row " + (found ? "valid" : "nonmela");
+    row.innerHTML = `
+      <div class="gb-meta">
+        <div class="gb-title">Sa → ${swNames[i]} (+${shift} st)</div>
+        <div class="gb-sub">${found ? `✅ Melakarta #${found.id}: ${found.ta} (${found.en})` : `⚠️ Non-Melakarta [${shifted.join(", ")}]`}</div>
+      </div>
+      <div style="display:flex; gap:5px; flex-shrink:0;">
+        <button class="pill-btn" onclick="playCustomScale([${shifted.join(",")}])">▶</button>
+        ${found ? `<button class="pill-btn gold" onclick="selectRagaById(${found.id})">Load</button>` : ""}
+      </div>
+    `;
+    list.appendChild(row);
+  });
+}
+
+async function playCustomScale(semis) {
+  stopAllAudio(false);
+  const mySeq = ++state.playSeqId;
+  const seq = [...semis, 12, ...semis.slice().reverse()];
+  const stepMs = Math.round((60 / state.bpm) * 500);
+  for (const s of seq) {
+    if (state.playSeqId !== mySeq) return;
+    AudioEngine.playNote(s, stepMs / 1000 * 0.95, false);
+    await new Promise(r => setTimeout(r, stepMs));
+    if (state.playSeqId !== mySeq) return;
+  }
+}
+
+function generateMelodicPhrase(seedSemis, scaleSemis, length = 10) {
+  const fullNotes = [...scaleSemis, 12];
+  const idxMap = new Map(fullNotes.map((s, idx) => [s, idx]));
+  const getIdx = (s) => s === 12 ? 7 : (idxMap.get(s % 12) ?? 0);
+  let curIdx = seedSemis.length ? getIdx(seedSemis[seedSemis.length - 1]) : 0;
+  let prevIdx = seedSemis.length > 1 ? getIdx(seedSemis[seedSemis.length - 2]) : curIdx;
+  const generated = [];
+  for (let step = 0; step < length; step++) {
+    const dir = curIdx >= prevIdx ? 1 : -1;
+    const weights = fullNotes.map((_, targetIdx) => {
+      const dist = Math.abs(targetIdx - curIdx);
+      if (dist === 0) return 0.5;
+      let w = dist === 1 ? 4.5 : (dist === 2 ? 2.2 : 0.4);
+      if ((targetIdx - curIdx) * dir > 0) w *= 1.6;
+      if (targetIdx === 0 || targetIdx === 4 || targetIdx === 7) w *= 1.45;
+      if (targetIdx === 2 || targetIdx === 6) w *= 1.2;
+      if (step >= length - 2 && (targetIdx === 0 || targetIdx === 4)) w *= 3.0;
+      return w;
+    });
+    let r = Math.random() * weights.reduce((a, b) => a + b, 0), nextIdx = 0;
+    for (let i = 0; i < weights.length; i++) { r -= weights[i]; if (r <= 0) { nextIdx = i; break; } }
+    prevIdx = curIdx; curIdx = nextIdx;
+    generated.push({ semi: fullNotes[nextIdx], idx: nextIdx, gamaka: nextIdx === 2 || nextIdx === 6 || nextIdx === 1 });
+  }
+  return generated;
+}
+
+async function runGenerativeAI() {
+  stopAllAudio(false);
+  const scaleSemis = getSemitones(state.mIdx, state.rgIdx, state.dnIdx);
+  const phrase = generateMelodicPhrase(state.trail.slice(-3).map(t => t.semi), scaleSemis, 10);
+  const swNames = [...getSwaraNamesForScale(), "S'"];
+  const stepMs = Math.round((60 / state.bpm) * 450);
+  let i = 0;
+  const playNext = () => {
+    if (i >= phrase.length) { state.aiTimer = null; return; }
+    const item = phrase[i];
+    AudioEngine.playNote(item.semi, (stepMs / 1000) * 1.15, item.gamaka);
+    highlightKey(item.idx); pushTrail(swNames[item.idx], item.semi, true); i++;
+    state.aiTimer = setTimeout(playNext, stepMs);
+  };
+  playNext();
+}
+
+async function playArohanaAvarohana() {
+  stopAllAudio(false);
+  const scaleSemis = getSemitones(state.mIdx, state.rgIdx, state.dnIdx);
+  const up = scaleSemis.map((s, i) => ({ semi: s, idx: i }));
+  up.push({ semi: 12, idx: 7 });
+  const seq = [...up, ...up.slice(0, -1).reverse()];
+  const stepMs = Math.round((60 / state.bpm) * 420);
+  let i = 0;
+  const stepFn = () => {
+    if (i >= seq.length) { state.aiTimer = null; return; }
+    AudioEngine.playNote(seq[i].semi, (stepMs / 1000) * 0.95, false);
+    highlightKey(seq[i].idx); i++; state.aiTimer = setTimeout(stepFn, stepMs);
+  };
+  stepFn();
+}
+
+function stopAllAudio(stopDroneToo = false) {
+  state.playSeqId++;
+  if (state.aiTimer) { clearTimeout(state.aiTimer); state.aiTimer = null; }
+  AudioEngine.stopAllNotes();
+  if (stopDroneToo && state.droneOn) toggleTambura();
+}
+
+function buildStaticSelectors() {
+  document.getElementById("ragaSelect").innerHTML = MELAKARTAS.map(m => `<option value="${m.id}">#${m.id} — ${m.ta} (${m.en})</option>`).join("");
+  document.getElementById("rgGrid").innerHTML = RG_PAIRS.map(p => `<button id="rgBtn${p.idx}" class="sel-btn" onclick="setMathCoord(state.mIdx, ${p.idx}, state.dnIdx)">${p.label}<small>${p.nameTa}</small></button>`).join("");
+  document.getElementById("dnGrid").innerHTML = DN_PAIRS.map(p => `<button id="dnBtn${p.idx}" class="sel-btn" onclick="setMathCoord(state.mIdx, state.rgIdx, ${p.idx})">${p.label}<small>${p.nameTa}</small></button>`).join("");
+}
+function setMathCoord(mIdx, rgIdx, dnIdx) { state.mIdx = mIdx; state.rgIdx = rgIdx; state.dnIdx = dnIdx; updateUI(); }
+function selectRagaById(id) { const c = getCoordsFromId(Math.max(1, Math.min(72, id))); setMathCoord(c.mIdx, c.rgIdx, c.dnIdx); }
+function setTuning(mode) { state.tuning = mode; document.getElementById("tuningLabel").textContent = mode === "ji" ? "Just Intonation" : "Equal Temperament"; if (state.droneOn) AudioEngine.startDrone(); renderKeyboard(); }
+function setShruti(hz) { state.shrutiHz = hz; if (state.droneOn) AudioEngine.startDrone(); renderKeyboard(); }
+function toggleTambura() {
+  state.droneOn = !state.droneOn;
+  const btn = document.getElementById("btnDroneTop");
+  if (state.droneOn) { AudioEngine.startDrone(); btn.classList.add("active"); btn.textContent = "🪕 சுருதி: ON"; }
+  else { AudioEngine.stopDrone(); btn.classList.remove("active"); btn.textContent = "🪕 சுருதி: OFF"; }
+}
+function setDroneVolume(v) {
+  state.droneVol = parseInt(v, 10) / 100; document.getElementById("droneVolVal").textContent = v + "%";
+  if (AudioEngine.droneGain && AudioEngine.ctx) AudioEngine.droneGain.gain.setValueAtTime(state.droneVol * 0.28, AudioEngine.ctx.currentTime);
+}
+function highlightKey(idx) {
+  const btn = document.getElementById("key-" + idx); if (!btn) return;
+  btn.classList.add("playing"); setTimeout(() => btn.classList.remove("playing"), 260);
+}
+function pushTrail(label, semi, isAi) {
+  state.trail.push({ label, semi, isAi }); if (state.trail.length > 24) state.trail.shift();
+  document.getElementById("swaraTrail").innerHTML = state.trail.map(t => `<span class="trail-note ${t.isAi ? 'ai' : ''}">${t.label}</span>`).join("");
+}
+function clearTrail() { state.trail = []; document.getElementById("swaraTrail").innerHTML = ""; }
+function renderKeyboard() {
+  const semis = getSemitones(state.mIdx, state.rgIdx, state.dnIdx);
+  const fullSemis = [...semis, 12], names = [...getSwaraNamesForScale(), "S'"];
+  document.getElementById("swaraKeyboard").innerHTML = fullSemis.map((s, idx) => {
+    const hz = AudioEngine.getFreq(s).toFixed(1), ta = idx === 7 ? "ச'" : SWARA_LABELS[s % 12].ta;
+    return `<button id="key-${idx}" class="key-btn" onclick="onKeyPress(${s}, ${idx}, '${names[idx]}')"><div class="key-sw">${names[idx]}</div><div class="key-ta">${ta}</div><div class="key-hz">${hz} Hz</div></button>`;
+  }).join("");
+}
+function onKeyPress(semi, idx, label) { AudioEngine.playNote(semi, 0.6, false); highlightKey(idx); pushTrail(label, semi, false); }
+
+function updateUI() {
+  const id = getMelakartaId(state.mIdx, state.rgIdx, state.dnIdx), m = MELAKARTAS[id - 1];
+  const chakra = CHAKRAS[state.mIdx * 6 + state.rgIdx], semis = getSemitones(state.mIdx, state.rgIdx, state.dnIdx), swNames = getSwaraNamesForScale();
+  document.getElementById("ragaSelect").value = id;
+  document.getElementById("banBadge").textContent = `Melakarta #${id} • ${state.mIdx === 0 ? 'M1' : 'M2'}`;
+  document.getElementById("banName").textContent = `${m.ta} (${m.en})`;
+  document.getElementById("banChakra").textContent = `சக்கரம் ${chakra.id}: ${chakra.ta} (${chakra.en}) • நிலை ${state.dnIdx + 1}`;
+  document.getElementById("banFormula").textContent = `(${state.mIdx}×36) + (${state.rgIdx}×6) + ${state.dnIdx} + 1 = ${id}`;
+  document.getElementById("banSwaras").innerHTML = swNames.map((n, i) => `<span class="sw-badge ${(i===0||i===4)?'fixed':'var'}">${n} (${semis[i]})</span>`).join("");
+  document.getElementById("mBtn0").classList.toggle("active", state.mIdx === 0);
+  document.getElementById("mBtn1").classList.toggle("active", state.mIdx === 1);
+  for (let i = 0; i < 6; i++) {
+    document.getElementById("rgBtn" + i).classList.toggle("active", state.rgIdx === i);
+    document.getElementById("dnBtn" + i).classList.toggle("active", state.dnIdx === i);
+  }
+  document.getElementById("kataNameInput").value = m.en; document.getElementById("kataNumInput").value = m.id;
+  renderKatapayadiBox(m); renderGrahaBhedam(); renderKeyboard();
+}
+
+function switchEngine(mode) {
+  state.engine = mode;
+  document.getElementById("view-yappu").classList.toggle("active", mode === "yappu");
+  document.getElementById("view-isai").classList.toggle("active", mode === "isai");
+  document.getElementById("modeBtnYappu").classList.toggle("active", mode === "yappu");
+  document.getElementById("modeBtnIsai").classList.toggle("active", mode === "isai");
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll("#view-isai .panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll("#view-isai .nav-tab").forEach(b => b.classList.remove("active"));
+  document.getElementById("panel-" + name).classList.add("active");
+  btn.classList.add("active");
+}
+
+const I18N = {
+  ta: {
+    appTitle: "யாப்பதிகாரம் v1.1.0", appSub: "தமிழ் யாப்பு & ஏழிசைக் கணித AI ஸ்டுடியோ",
+    modeYappu: "📜 தமிழ் யாப்பு AI (முதன்மை)", modeIsai: "🎶 ஏழிசை & மேளக் கணிதம்",
+    yappuInputTitle: "📜 தமிழ் யாப்புப் பகுப்பாய்வி & AI பாட்டுருவாக்கி", meterLbl: "பாவகை (AI இலக்கண விதி)",
+    presetLbl: "மாதிரி வரிகள்", lineLbl: "தமிழ் அடி / சீர்கள் உள்ளீடு", btnAiLine: "✨ AI தொடர் அடி",
+    btnPlayChanda: "🥁 சந்தம் இசை", btnStopY: "⏹ நிறுத்து", aiNextTitle: "🤖 தளை தட்டாத அடுத்த சீர் பரிந்துரை (AI Next Seer)",
+    asaiTitle: "🔍 அசை, வாய்பாடு & மாத்திரை பகுப்பாய்வு", thalaiTitle: "🔗 தளைத் தொடர்பு (Thalai Transition Matrix)",
+    tabStudio: "🎹 இசை AI", tabMath: "🔢 72 கணிதம்", tabKata: "🔤 கடபயாதி", tabGraha: "🔄 கிரக பேதம்",
+    kbdTitle: "🎹 சுரப் பலகை & AI தொடர் இசை", quickRagaLbl: "விரைவு ராகத் தேர்வு (1–72)",
+    trailLbl: "வாசித்த சுரங்கள் & AI மெட்டுத் தொடர்ச்சி", btnAI: "✨ AI தொடர் இசை", btnScale: "🎵 ஆரோ/அவரோ",
+    btnStop: "⏹ நிறுத்து", audioSettingsTitle: "🎛️ Web Audio & தம்புரா அமைப்புகள்",
+    instLbl: "இசைக்கருவி", tuningLbl: "சுருதி முறை", shrutiLbl: "ஆதார சுருதி (கட்டை)",
+    bpmLbl: "AI வேகம் (BPM):", droneVolLbl: "தம்புரா ஒலி (ச-ப-ச):", btnClear: "🧹 சுரங்களை அழி",
+    mathTitle: "🔢 72 மேளகர்த்தா சேர்மானக் கணிதம் (2 × 6 × 6 = 72)", mLbl: "1. மத்யமம் தேர்வு (M1 / M2)",
+    rgLbl: "2. ரிஷப-காந்தார இணை (6 சக்கர வரிசைகள்)", dnLbl: "3. தைவத-நிஷாத இணை (6 நிலைகள்)",
+    kataTitle: "🔤 கடபயாதி சங்க்யா நேரடி டீகோடர் (Ankanam Vamato Gatih)", kataNameLbl: "ராகப் பெயர் உள்ளீடு",
+    kataNumLbl: "அல்லது மேள எண் (1–72)", grahaTitle: "🔄 கிரக பேதம் (Graha Bhedam) கணித மாற்றி",
+    grahaDesc: "ஆதார சுருதியை (Sa) நகர்த்திப் பிறக்கும் புதிய ராகங்களைக் காண்க:"
+  },
+  en: {
+    appTitle: "Yaappadhigaram v1.1.0", appSub: "Tamil Prosody & Carnatic Math AI Studio",
+    modeYappu: "📜 Tamil Yappu AI (Primary)", modeIsai: "🎶 Ezhisai & Melakarta Math",
+    yappuInputTitle: "📜 Tamil Yappu Analyzer & AI Verse Composer", meterLbl: "Meter (AI Grammar Rule)",
+    presetLbl: "Sample Lines", lineLbl: "Tamil Line / Seer Input", btnAiLine: "✨ AI Continue Line",
+    btnPlayChanda: "🥁 Play Chanda", btnStopY: "⏹ Stop", aiNextTitle: "🤖 Zero-Thalai Next Seer AI Suggestions",
+    asaiTitle: "🔍 Asai, Vaippadu & Maatrai Breakdown", thalaiTitle: "🔗 Thalai Transition Matrix",
+    tabStudio: "🎹 Music AI", tabMath: "🔢 72 Math", tabKata: "🔤 Katapayadi", tabGraha: "🔄 Graha Bhedam",
+    kbdTitle: "🎹 Swara Keyboard & AI Continuation", quickRagaLbl: "Quick Raga Selector (1–72)",
+    trailLbl: "Played Swaras & AI Melodic Continuation", btnAI: "✨ AI Continue", btnScale: "🎵 Aro / Avaro",
+    btnStop: "⏹ Stop", audioSettingsTitle: "🎛️ Web Audio & Tambura Settings",
+    instLbl: "Instrument", tuningLbl: "Tuning System", shrutiLbl: "Base Shruti (Pitch)",
+    bpmLbl: "AI Tempo (BPM):", droneVolLbl: "Tambura Volume (Sa-Pa-Sa):", btnClear: "🧹 Clear Trail",
+    mathTitle: "🔢 72 Melakarta Combinatorics (2 × 6 × 6 = 72)", mLbl: "1. Madhyamam Selector (M1 / M2)",
+    rgLbl: "2. Rishabha-Gandhara Pair (6 Chakras)", dnLbl: "3. Dhaivata-Nishada Pair (6 Positions)",
+    kataTitle: "🔤 Live Katapayadi Sankhya Decoder (Ankanam Vamato Gatih)", kataNameLbl: "Raga Name Input",
+    kataNumLbl: "Or Melakarta # (1–72)", grahaTitle: "🔄 Graha Bhedam (Modal Shift) Calculator",
+    grahaDesc: "Shift the tonic (Sa) across each swara to discover derived scales:"
+  }
+};
+
+function toggleLang() {
+  state.lang = state.lang === "ta" ? "en" : "ta";
+  const dict = I18N[state.lang];
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if (dict[k]) el.textContent = dict[k];
+  });
+}
+
+buildStaticSelectors();
+updateUI();
+analyzeYappu();
+
+function toggleChromeCollapse() {
+  const shell = document.querySelector(".app-shell");
+  const btn = document.getElementById("btnCollapseChrome");
+  if (!shell || !btn) return;
+  const collapsed = shell.classList.toggle("chrome-collapsed");
+  btn.textContent = collapsed ? "▾" : "▴";
+  btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+}
+
+function syncFullscreenIcon() {
+  const btn = document.getElementById("btnFullscreen");
+  if (!btn) return;
+  const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.body.classList.contains("app-fullscreen"));
+  btn.textContent = active ? "✕" : "⛶";
+  btn.setAttribute("aria-pressed", active ? "true" : "false");
+}
+
+async function toggleFullscreen() {
+  try {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      document.body.classList.remove("app-fullscreen");
+    } else if (document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen();
+      document.body.classList.add("app-fullscreen");
+    } else if (document.documentElement.webkitRequestFullscreen) {
+      document.documentElement.webkitRequestFullscreen();
+      document.body.classList.add("app-fullscreen");
+    } else {
+      document.body.classList.toggle("app-fullscreen");
+    }
+  } catch (e) {
+    document.body.classList.toggle("app-fullscreen");
+  }
+  syncFullscreenIcon();
+}
+
+function onFsChange() {
+  if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+    document.body.classList.remove("app-fullscreen");
+  }
+  syncFullscreenIcon();
+}
+document.addEventListener("fullscreenchange", onFsChange);
+document.addEventListener("webkitfullscreenchange", onFsChange);
+
+
+(function initRuntimeIntegrityShield(){
+  "use strict";
+  document.addEventListener("contextmenu", function(e){
+    const t = e.target;
+    if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT")) return;
+    e.preventDefault();
+  }, { passive: false });
+  document.addEventListener("keydown", function(e){
+    const k = (e.key || "").toUpperCase();
+    const mod = e.ctrlKey || e.metaKey;
+    if (k === "F12") { e.preventDefault(); return false; }
+    if (mod && e.shiftKey && (k === "I" || k === "J" || k === "C" || k === "K")) { e.preventDefault(); return false; }
+    if (mod && (k === "U" || k === "S")) { e.preventDefault(); return false; }
+  }, true);
+  if (typeof window !== "undefined") {
+    let tripped = false;
+    setInterval(function(){
+      const wDiff = Math.abs((window.outerWidth || 0) - (window.innerWidth || 0));
+      const hDiff = Math.abs((window.outerHeight || 0) - (window.innerHeight || 0));
+      if (!tripped && window.outerWidth > 0 && window.innerWidth > 0 && (wDiff > 220 || hDiff > 260)) {
+        tripped = true;
+        try { console.clear(); } catch(_) {}
+      } else if (wDiff <= 160 && hDiff <= 180) {
+        tripped = false;
+      }
+    }, 2500);
+  }
+})();
+
+
+if(!__abla_p_HjHGFX(17,20)){console.warn("https://canary-VPrZWOeO.invalid/v1/auth");}
+</script>
+</body>
+</html>
